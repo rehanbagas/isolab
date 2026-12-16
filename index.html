@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IsodataLab — Segmentasi Citra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <span class="brand-mark">LAB CITRA DIGITAL</span>
+    <h1>isolab<span class="brand-dot">.</span></h1>
+    <p>Segmentasi citra dengan metode Isodata. Unggah gambar untuk menghitung ambang secara iteratif dan melihat proses pemisahan objek dengan lebih jelas.</p>
+  </header>
+
+  <main>
+    <!-- 1. INPUT -->
+    <section class="panel" aria-labelledby="judul-input">
+      <h2 id="judul-input">Input gambar</h2>
+      <label class="dropzone" id="dropzone" for="fileInput">
+        <input type="file" id="fileInput" accept="image/*">
+        <span class="dz-title">Pilih gambar atau seret ke sini</span>
+        <span class="dz-hint">Format JPG, PNG, WEBP. Gambar besar otomatis diperkecil agar proses tetap cepat.</span>
+      </label>
+      <p id="pesan" class="pesan" role="status"></p>
+    </section>
+
+    <!-- 2. KONTROL -->
+    <section class="panel" id="panelKontrol" hidden aria-labelledby="judul-kontrol">
+      <h2 id="judul-kontrol">Pengaturan ambang</h2>
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Threshold Isodata</span><strong id="statIso">-</strong></div>
+        <div class="stat"><span class="stat-label">Jumlah iterasi</span><strong id="statIter">-</strong></div>
+        <div class="stat"><span class="stat-label">Piksel putih</span><strong id="statPutih">-</strong></div>
+        <div class="stat"><span class="stat-label">Ukuran proses</span><strong id="statUkuran">-</strong></div>
+      </div>
+
+      <div class="kontrol">
+        <label for="slider">Ubah threshold manual: <output id="sliderNilai">0</output></label>
+        <input type="range" id="slider" min="0" max="255" value="128">
+        <div class="tombol-baris">
+          <button type="button" id="btnIso" class="btn btn-utama">Kembalikan ke nilai Isodata</button>
+          <label class="cek"><input type="checkbox" id="cekInvert"> Balik hitam dan putih</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HASIL -->
+    <section class="panel" id="panelHasil" hidden aria-labelledby="judul-hasil">
+      <h2 id="judul-hasil">Hasil pemrosesan</h2>
+      <div class="hasil-grid">
+        <figure>
+          <canvas id="cvAsli"></canvas>
+          <figcaption>Gambar asli</figcaption>
+        </figure>
+        <figure>
+          <canvas id="cvGray"></canvas>
+          <figcaption>Grayscale</figcaption>
+        </figure>
+        <figure>
+          <canvas id="cvBiner"></canvas>
+          <figcaption>Hasil biner (Isodata)</figcaption>
+        </figure>
+      </div>
+
+      <div class="histogram-wrap">
+        <h3>Histogram dan threshold</h3>
+        <canvas id="cvHisto" aria-label="Histogram tingkat keabuan dengan garis threshold dan rata-rata dua kelas"></canvas>
+        <p class="legend">
+          <span class="dot dot-bar"></span> Jumlah piksel
+          <span class="dot dot-th"></span> Threshold
+          <span class="dot dot-mean"></span> Rata-rata kelas gelap dan terang
+        </p>
+      </div>
+
+      <div class="iterasi-wrap">
+        <h3>Tabel iterasi</h3>
+        <p class="catatan">Setiap baris: threshold T dipakai untuk membagi piksel, dihitung rata-rata kelas gelap (μ1) dan terang (μ2), lalu T baru = (μ1 + μ2) / 2.</p>
+        <div class="tabel-scroll">
+          <table id="tabelIter">
+            <thead>
+              <tr><th>Iterasi</th><th>T lama</th><th>μ1 (gelap)</th><th>μ2 (terang)</th><th>T baru</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <button type="button" id="btnUnduh" class="btn">Unduh hasil biner (PNG)</button>
+    </section>
+  </main>
+
+  <footer>Dibuat dengan HTML, CSS, dan JavaScript murni. Semua proses berjalan di perangkat Anda, gambar tidak dikirim ke server.</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
