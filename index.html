@@ -51,6 +51,23 @@
     <!-- 3. HASIL -->
     <section class="panel" id="panelHasil" hidden aria-labelledby="judul-hasil">
       <h2 id="judul-hasil">Hasil pemrosesan</h2>
+      <section class="klasifikasi" aria-labelledby="judul-klasifikasi">
+        <h3 id="judul-klasifikasi">Klasifikasi barang</h3>
+        <p id="klasifikasiStatus" class="klasifikasi-status" role="status" aria-live="polite">Menunggu gambar.</p>
+        <div id="klasifikasiHasil" class="klasifikasi-hasil" hidden>
+          <div class="prediksi-utama">
+            <span class="stat-label">Prediksi utama</span>
+            <strong id="labelBarang"></strong>
+            <span id="keyakinanBarang" class="keyakinan"></span>
+          </div>
+          <div class="prediksi-alternatif">
+            <span class="stat-label">Kemungkinan lain</span>
+            <ul id="alternatifBarang"></ul>
+          </div>
+        </div>
+        <p class="klasifikasi-catatan">Prediksi dibuat di browser dan tidak selalu tepat. Hasil Isodata di bawah tetap digunakan untuk segmentasi hitam-putih.</p>
+      </section>
+
       <div class="hasil-grid">
         <figure>
           <canvas id="cvAsli"></canvas>
@@ -95,6 +112,8 @@
 
   <footer>pengelolaan citra digital</footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1"></script>
   <script src="script.js"></script>
 </body>
 </html>

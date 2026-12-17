@@ -18,6 +18,8 @@ const cvAsli = $("cvAsli");
 const cvGray = $("cvGray");
 const cvBiner = $("cvBiner");
 const cvHisto = $("cvHisto");
+const klasifikasiStatus = $("klasifikasiStatus");
+const klasifikasiHasil = $("klasifikasiHasil");
 
 /* ====== State ====== */
 const state = {
@@ -31,6 +33,9 @@ const state = {
   langkah: [],     // riwayat iterasi
   threshold: 0,    // threshold yang sedang dipakai (bisa diubah slider)
 };
+let modelKlasifikasi = null;
+let prosesMuatModel = null;
+let nomorKlasifikasi = 0;
 
 /* ====== 1. INPUT GAMBAR ====== */
 fileInput.addEventListener("change", (e) => {
@@ -63,6 +68,7 @@ function muatFile(file) {
   img.onload = () => {
     URL.revokeObjectURL(url);
     prosesGambar(img);
+    klasifikasikanBarang(img);
     tampilkanPesan(`Berhasil memuat: ${file.name}`);
   };
   img.onerror = () => {
@@ -123,6 +129,76 @@ function prosesGambar(img) {
 
   isiTabelIterasi();
   perbarui();
+}
+
+/* ====== KLASIFIKASI BARANG ====== */
+async function dapatkanModelKlasifikasi() {
+  if (modelKlasifikasi) return modelKlasifikasi;
+  if (!window.mobilenet) {
+    throw new Error("Library klasifikasi tidak tersedia.");
+  }
+  if (!prosesMuatModel) {
+    prosesMuatModel = window.mobilenet.load({ version: 2, alpha: 1.0 });
+  }
+  try {
+    modelKlasifikasi = await prosesMuatModel;
+    return modelKlasifikasi;
+  } catch (error) {
+    prosesMuatModel = null;
+    throw error;
+  }
+}
+
+function terjemahkanLabel(label) {
+  const teks = label.toLowerCase();
+  const kategori = [
+    [/\b(granny smith|apple)\b/, "Apel"],
+    [/\b(jacket|coat|cardigan|sweatshirt|kimono|cloak|poncho)\b/, "Jaket"],
+    [/\b(shirt|t-shirt|tee shirt|jersey|sweater|pullover)\b/, "Baju"],
+    [/\b(jean|jeans|trouser|pants|shorts)\b/, "Celana"],
+    [/\b(sneaker|running shoe|loafer|sandal|shoe|boot)\b/, "Sepatu"],
+    [/\b(backpack|knapsack|rucksack)\b/, "Tas ransel"],
+    [/\b(handbag|purse|wallet)\b/, "Tas"],
+    [/\b(bottle|water bottle)\b/, "Botol"],
+    [/\b(cup|mug|goblet)\b/, "Cangkir"],
+    [/\b(banana)\b/, "Pisang"],
+    [/\b(orange)\b/, "Jeruk"],
+    [/\b(strawberry)\b/, "Stroberi"],
+    [/\b(car|sports car|limousine)\b/, "Mobil"],
+    [/\b(bicycle|mountain bike)\b/, "Sepeda"],
+    [/\b(cellular telephone|mobile phone|smartphone)\b/, "Ponsel"],
+  ];
+  const cocok = kategori.find(([pola]) => pola.test(teks));
+  return cocok ? cocok[1] : label;
+}
+
+async function klasifikasikanBarang(img) {
+  const permintaan = ++nomorKlasifikasi;
+  klasifikasiHasil.hidden = true;
+  klasifikasiStatus.textContent = "Memuat model klasifikasi dan menganalisis gambar...";
+
+  try {
+    const model = await dapatkanModelKlasifikasi();
+    const prediksi = await model.classify(img, 3);
+    if (permintaan !== nomorKlasifikasi) return;
+    if (prediksi.length === 0) throw new Error("Model tidak menghasilkan prediksi.");
+
+    $("labelBarang").textContent = terjemahkanLabel(prediksi[0].className);
+    $("keyakinanBarang").textContent = `Keyakinan model: ${(prediksi[0].probability * 100).toFixed(1)}%`;
+    const alternatif = $("alternatifBarang");
+    alternatif.replaceChildren();
+    prediksi.slice(1).forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = `${terjemahkanLabel(item.className)} (${(item.probability * 100).toFixed(1)}%)`;
+      alternatif.appendChild(li);
+    });
+    klasifikasiHasil.hidden = false;
+    klasifikasiStatus.textContent = "Gambar berhasil dianalisis.";
+  } catch (error) {
+    if (permintaan !== nomorKlasifikasi) return;
+    console.error("Klasifikasi barang gagal:", error);
+    klasifikasiStatus.textContent = "Klasifikasi gagal. Periksa koneksi internet, lalu unggah ulang gambar.";
+  }
 }
 
 /**
